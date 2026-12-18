@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <!-- Khai báo bảng mã tiếng Việt và kích thước màn hình chuẩn -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Study Space — Bảng Tập Trung &amp; Việc Cần Làm</title>
+
+  <!-- Nối file HTML này với file trang trí CSS -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Khung bọc chính giúp căn giữa toàn bộ trang web -->
+  <div class="container">
+
+    <!-- 1. PHẦN ĐẦU TRANG (Header) -->
+    <header class="app-header">
+      <div>
+        
+        <h1>My Study Space</h1>
+        <p class="subtitle">Không gian tập trung và quản lý việc cần làm trong ngày</p>
+        <p id="weather-line" class="subtitle">🌤️ Thời tiết Hà Nội: Đang tải...</p>
+      </div>
+      <div class="header-right">
+        <button type="button" id="theme-toggle" class="theme-toggle">🌙 Chế độ tối</button>
+        <div class="date-box">
+          <label for="goal-input" class="date-label">Mục tiêu hôm nay</label>
+          <input
+            type="text"
+            id="goal-input"
+            class="goal-input"
+            value="Hoàn thành 3 việc quan trọng"
+            placeholder="Nhập mục tiêu hôm nay..."
+          />
+        </div>
+      </div>
+    </header>
+
+    <!-- 2. PHẦN NỘI DUNG CHÍNH (Main) chia 2 cột trên màn hình lớn -->
+    <main class="dashboard">
+
+      <!-- CỘT TRÁI: Đồng hồ tập trung + Chọn tâm trạng -->
+      <section class="card timer-card">
+        <div class="card-header">
+          <h2>Đồng hồ tập trung</h2>
+          <div class="mode-tabs">
+            <button type="button" class="tab active" data-mode="focus">Tập trung 25p</button>
+            <button type="button" class="tab" data-mode="break">Nghỉ ngắn 5p</button>
+          </div>
+        </div>
+
+        <div id="timer-display" class="timer-display">25:00</div>
+        <p id="timer-hint" class="timer-hint">Sẵn sàng cho phiên làm việc sâu đầu tiên</p>
+
+        <div class="timer-actions">
+          <button type="button" id="start-btn" class="btn btn-primary">Bắt đầu</button>
+          <button type="button" id="pause-btn" class="btn btn-secondary">Tạm dừng</button>
+          <button type="button" id="reset-btn" class="btn btn-ghost">Đặt lại</button>
+        </div>
+
+        <!-- Tùy chỉnh số phút & âm báo -->
+        <div class="timer-settings">
+          <label class="setting-item">
+            <span>Tập trung</span>
+            <input type="number" id="focus-minutes-input" min="1" max="120" value="25" />
+            <span>phút</span>
+          </label>
+          <label class="setting-item">
+            <span>Nghỉ</span>
+            <input type="number" id="break-minutes-input" min="1" max="60" value="5" />
+            <span>phút</span>
+          </label>
+          <button type="button" id="sound-toggle" class="sound-toggle">🔔 Chuông: Bật</button>
+          <select id="sound-preset-select" class="sound-select" aria-label="Chọn kiểu âm báo">
+            <option value="bell-soft">Chuông đôi nhẹ</option>
+            <option value="bell-bright">Chuông ngân sáng</option>
+            <option value="custom" hidden disabled>File tự chọn</option>
+          </select>
+          <button type="button" id="choose-sound-btn" class="sound-toggle">📁 Chọn file</button>
+          <input type="file" id="custom-sound-input" accept="audio/*" hidden />
+          <button type="button" id="test-sound-btn" class="sound-toggle">🔊 Nghe thử</button>
+          <button type="button" id="stop-sound-btn" class="sound-toggle sound-stop" hidden>⏹ Ngừng chuông</button>
+        </div>
+
+        <!-- Khu vực chọn tâm trạng / mức năng lượng -->
+        <div class="mood-section">
+          <h3>Năng lượng hiện tại</h3>
+          <div class="mood-list">
+            <button type="button" class="mood-chip active">🔥 Hứng khởi</button>
+            <button type="button" class="mood-chip">😌 Bình tĩnh</button>
+            <button type="button" class="mood-chip">🧠 Tập trung cao</button>
+            <button type="button" class="mood-chip">☕ Cần nạp pin</button>
+            <button type="button" class="mood-chip">🎧 Nghe nhạc tập trung</button>
+          </div>
+        </div>
+
+        <!-- Khu vực tải câu truyền cảm hứng bằng fetch() & JSON (Chặng 2) -->
+        <div class="quote-section">
+          <div class="quote-header">
+            <h3>Góc cảm hứng</h3>
+            <button type="button" id="new-quote-btn" class="quote-refresh-btn">↻ Đổi câu khác</button>
+          </div>
+          <blockquote id="quote-text" class="quote-text">Đang tải câu truyền cảm hứng...</blockquote>
+          <p id="quote-author" class="quote-author"></p>
+        </div>
+      </section>
+
+      <!-- CỘT PHẢI: Danh sách việc cần làm (To-Do) -->
+      <section class="card todo-card">
+        <div class="card-header">
+          <h2>TODO List</h2>
+          <span id="todo-counter" class="counter">1 / 3 hoàn thành</span>
+        </div>
+
+        <!-- Form nhập công việc mới -->
+        <form id="todo-form" class="todo-form">
+          <input
+            type="text"
+            id="todo-input"
+            class="todo-input"
+            placeholder="Nhập việc cần làm hôm nay..."
+            aria-label="Việc cần làm mới"
+          />
+          <button type="submit" class="btn btn-primary">+ Thêm</button>
+        </form>
+        <p id="todo-api-status" class="todo-io-status" hidden></p>
+
+        <!-- Bộ lọc trạng thái & dọn việc đã xong -->
+        <div class="todo-toolbar">
+          <div class="todo-filters" role="group" aria-label="Lọc công việc">
+            <button type="button" class="filter-btn active" data-filter="all">Tất cả</button>
+            <button type="button" class="filter-btn" data-filter="pending">Chưa xong</button>
+            <button type="button" class="filter-btn" data-filter="done">Đã xong</button>
+          </div>
+          <button type="button" id="clear-done-btn" class="clear-done-btn">Xóa đã xong</button>
+        </div>
+
+        <!-- Danh sách các công việc mẫu -->
+        <ul id="todo-list" class="todo-list">
+          <li class="todo-item done">
+            <span class="status-dot">✓</span>
+            <span class="todo-text">Tạo workspace và mở dự án web đầu tiên</span>
+            <span class="tag tag-done">Xong</span>
+          </li>
+
+          <li class="todo-item done">
+            <span class="status-dot"></span>
+            <span class="todo-text">Đọc hiểu cấu trúc file index.html và style.css</span>
+            <span class="tag">Học web</span>
+          </li>
+
+          <li class="todo-item done">
+            <span class="status-dot"></span>
+            <span class="todo-text">Thử đổi màu sắc hoặc chữ trên trang và tải lại</span>
+            <span class="tag">Thực hành</span>
+          </li>
+            
+          <li class="todo-item">
+            <span class="status-dot"></span>
+            <span class="todo-text">Thực hành sửa HTML và xem trên trình duyệt</span>
+            <span class="tag">Mới thêm</span>
+          </li>
+        </ul>
+
+        <!-- Khu vực Xuất / Nhập dữ liệu JSON (Chặng 2: Serialize / Deserialize) -->
+        <div class="todo-io">
+          <div class="todo-io-actions">
+            <button type="button" id="export-json-btn" class="io-btn">⬇ Xuất .json</button>
+            <button type="button" id="import-json-btn" class="io-btn">⬆ Nhập .json</button>
+            <input type="file" id="import-json-input" accept=".json,application/json" hidden />
+          </div>
+          <p id="todo-io-status" class="todo-io-status" hidden></p>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- 3. PHẦN CHÂN TRANG (Footer) -->
+    <footer class="app-footer">
+      <p>
+        <strong>Chặng 2 — JSON &amp; fetch():</strong> Góc cảm hứng tải dữ liệu từ <code>quotes.json</code> bằng
+        <code>fetch()</code>; TODO và cài đặt vẫn tự động lưu qua <strong>localStorage</strong>.
+      </p>
+    </footer>
+
+  </div>
+
+  <!-- Nối file HTML này với file xử lý JavaScript -->
+  <script src="app.js"></script>
+</body>
+</html>

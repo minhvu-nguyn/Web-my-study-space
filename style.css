@@ -1,0 +1,721 @@
+/* 1. Thiết lập cơ bản & Biến màu sắc (Light Mode mặc định) */
+:root {
+  --bg: #f4f6fb;
+  --card-bg: #ffffff;
+  --item-bg: #fafbff;
+  --text: #1e293b;
+  --muted: #64748b;
+  --border: #e2e8f0;
+  --dot-border: #cbd5e1;
+  --primary: #df6ec8;
+  --primary-hover: #c94fb0;
+  --primary-soft: #fdf2fa;
+  --primary-soft-hover: #fce7f6;
+  --primary-soft-text: #be185d;
+  --success: #10b981;
+  --success-soft: #ecfdf5;
+  --success-border: #a7f3d0;
+  --success-tag-bg: #d1fae5;
+  --success-tag-text: #065f46;
+  --card-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+}
+
+/* Ghi đè lại các biến màu khi <body> có thêm class="dark" */
+body.dark {
+  --bg: #0f172a;
+  --card-bg: #1e293b;
+  --item-bg: #162032;
+  --text: #f8fafc;
+  --muted: #cbd5e1;
+  --border: #334155;
+  --dot-border: #64748b;
+   --primary: #b55d93;
+  --primary-hover: #9f4c7f;
+  --primary-soft: #2e2036;
+  --primary-soft-hover: #3b2945;
+  --primary-soft-text: #e2b8d3;
+  --success: #34d399;
+  --success-soft: #132a24;
+  --success-border: #065f46;
+  --success-tag-bg: #064e3b;
+  --success-tag-text: #6ee7b7;
+  --card-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  padding: 32px 16px;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+/* 2. Khung căn giữa trang */
+.container {
+  max-width: 980px;
+  margin: 0 auto;
+}
+
+/* 3. Phần đầu trang (Header) */
+.app-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.badge {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--primary);
+  background-color: var(--primary-soft);
+  padding: 4px 10px;
+  border-radius: 999px;
+  margin-bottom: 8px;
+}
+
+.app-header h1 {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.subtitle {
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.theme-toggle {
+  background-color: var(--card-bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.25s ease, color 0.25s ease;
+}
+
+.theme-toggle:hover {
+  border-color: var(--primary);
+}
+
+.date-box {
+  background-color: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 16px;
+  display: flex;
+  flex-direction: column;
+  font-size: 13px;
+  transition: background-color 0.25s ease, border-color 0.25s ease;
+}
+
+.date-label {
+  color: var(--muted);
+  font-size: 12px;
+  margin-bottom: 2px;
+}
+
+.goal-input {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+  font-family: inherit;
+  padding: 3px 6px;
+  margin: -3px -6px;
+  border-radius: 6px;
+  min-width: 210px;
+  outline: none;
+  transition: border-color 0.15s ease, background-color 0.2s ease;
+}
+
+.goal-input:hover {
+  border-color: var(--border);
+}
+
+.goal-input:focus {
+  border-color: var(--primary);
+  background-color: var(--bg);
+}
+
+/* 4. Bố cục lưới 2 cột cho phần nội dung chính */
+.dashboard {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 20px;
+}
+
+/* Thẻ nội dung chung */
+.card {
+  background-color: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: var(--card-shadow);
+  transition: background-color 0.25s ease, border-color 0.25s ease;
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.card-header h2 {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+/* 5. Khu vực Đồng hồ tập trung */
+.mode-tabs {
+  display: flex;
+  gap: 6px;
+  background-color: var(--bg);
+  padding: 4px;
+  border-radius: 10px;
+}
+
+.tab {
+  border: none;
+  background: transparent;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.tab.active {
+  background-color: var(--card-bg);
+  color: var(--text);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.timer-display {
+  font-size: 64px;
+  font-weight: 700;
+  text-align: center;
+  letter-spacing: 0.02em;
+  color: var(--primary);
+  margin: 12px 0 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.timer-hint {
+  text-align: center;
+  font-size: 14px;
+  color: var(--muted);
+  margin-bottom: 20px;
+}
+
+.timer-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Hệ thống nút bấm dùng chung */
+.btn {
+  border: 1px solid transparent;
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn-primary {
+  background-color: var(--primary);
+  color: #ffffff;
+}
+
+.btn-primary:hover {
+  background-color: var(--primary-hover);
+}
+
+.btn-secondary {
+  background-color: var(--primary-soft);
+  color: var(--primary-soft-text);
+}
+
+.btn-secondary:hover {
+  background-color: var(--primary-soft-hover);
+}
+
+.btn-ghost {
+  background-color: transparent;
+  border-color: var(--border);
+  color: var(--muted);
+}
+
+.btn-ghost:hover {
+  background-color: var(--bg);
+  color: var(--text);
+}
+
+/* Tùy chỉnh thời gian & âm báo đồng hồ */
+.timer-settings {
+  margin-top: 16px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.setting-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--muted);
+  background-color: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 4px 10px;
+}
+
+.setting-item input {
+  width: 44px;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+  outline: none;
+}
+
+.sound-toggle {
+  border: 1px solid var(--border);
+  background-color: var(--bg);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.sound-toggle:hover {
+  border-color: var(--primary);
+}
+
+.sound-toggle.muted {
+  color: var(--muted);
+}
+.sound-select {
+  max-width: 170px;
+  border: 1px solid var(--border);
+  background-color: var(--bg);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 500;
+  outline: none;
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+
+.sound-select:focus,
+.sound-select:hover {
+  border-color: var(--primary);
+}
+
+.sound-stop {
+  border-color: #ef4444;
+  color: #ef4444;
+}
+
+.sound-stop:hover {
+  border-color: #dc2626;
+  background-color: rgba(239, 68, 68, 0.1);
+}
+/* Khu vực chọn tâm trạng */
+.mood-section {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+.mood-section h3 {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+
+.mood-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.mood-chip {
+  border: 1px solid var(--border);
+  background-color: var(--card-bg);
+  color: var(--text);
+  padding: 7px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.25s ease, color 0.25s ease;
+}
+
+.mood-chip:hover {
+  border-color: var(--primary);
+}
+
+.mood-chip.active {
+  background-color: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary-soft-text);
+  font-weight: 600;
+}
+
+/* Khu vực Góc cảm hứng (Chặng 2: JSON & fetch) */
+.quote-section {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+}
+
+.quote-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.quote-header h3 {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.quote-refresh-btn {
+  border: 1px solid var(--border);
+  background-color: var(--bg);
+  color: var(--text);
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.quote-refresh-btn:hover:not(:disabled) {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.quote-refresh-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.quote-text {
+  font-size: 14px;
+  font-style: italic;
+  color: var(--text);
+  background-color: var(--item-bg);
+  border-left: 3px solid var(--primary);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+.quote-text.error {
+  border-left-color: #ef4444;
+  color: #ef4444;
+  font-style: normal;
+}
+
+.quote-author {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--muted);
+  text-align: right;
+}
+
+/* 6. Khu vực Danh sách việc cần làm */
+.counter {
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.todo-form {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+/* Thanh lọc TODO & xóa việc đã xong */
+.todo-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.todo-filters {
+  display: flex;
+  gap: 6px;
+}
+
+.filter-btn {
+  border: 1px solid var(--border);
+  background-color: transparent;
+  color: var(--muted);
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.filter-btn:hover {
+  border-color: var(--primary);
+  color: var(--text);
+}
+
+.filter-btn.active {
+  background-color: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary-soft-text);
+  font-weight: 600;
+}
+
+.clear-done-btn {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: 6px;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.clear-done-btn:hover {
+  color: #ef4444;
+  background-color: rgba(239, 68, 68, 0.1);
+}
+
+.empty-state {
+  text-align: center;
+  padding: 20px 12px;
+  font-size: 13px;
+  color: var(--muted);
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+}
+
+.todo-input {
+  flex: 1;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background-color: var(--card-bg);
+  color: var(--text);
+  font-size: 14px;
+  outline: none;
+  transition: background-color 0.25s ease, border-color 0.15s ease, color 0.25s ease;
+}
+
+.todo-input:focus {
+  border-color: var(--primary);
+}
+
+.todo-input::placeholder {
+  color: var(--muted);
+  opacity: 0.75;
+}
+
+.todo-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.todo-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background-color: var(--item-bg);
+  cursor: pointer;
+  transition: background-color 0.25s ease, border-color 0.15s ease;
+}
+
+.todo-item:hover {
+  border-color: var(--primary);
+}
+
+.delete-btn {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 18px;
+  line-height: 1;
+  padding: 2px 6px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.delete-btn:hover {
+  color: #ef4444;
+  background-color: rgba(239, 68, 68, 0.12);
+}
+
+.status-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--dot-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.todo-text {
+  flex: 1;
+  font-size: 14px;
+}
+
+.tag {
+  font-size: 12px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background-color: var(--bg);
+  color: var(--muted);
+  font-weight: 500;
+}
+
+/* Trạng thái đã hoàn thành (.done) */
+.todo-item.done {
+  background-color: var(--success-soft);
+  border-color: var(--success-border);
+}
+
+.todo-item.done .status-dot {
+  background-color: var(--success);
+  border-color: var(--success);
+  color: #ffffff;
+}
+
+.todo-item.done .todo-text {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+
+.tag-done {
+  background-color: var(--success-tag-bg);
+  color: var(--success-tag-text);
+}
+
+/* Xuất / Nhập file JSON (Chặng 2) */
+.todo-io {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.todo-io-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.io-btn {
+  border: 1px solid var(--border);
+  background-color: var(--bg);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.io-btn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.todo-io-status {
+  font-size: 12px;
+  color: var(--success);
+}
+
+.todo-io-status.error {
+  color: #ef4444;
+}
+
+/* 7. Phần chân trang (Footer) */
+.app-footer {
+  margin-top: 20px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* 8. Responsive: Tự xếp 1 cột khi mở trên màn hình nhỏ (điện thoại) */
+@media (max-width: 768px) {
+  .dashboard {
+    grid-template-columns: 1fr;
+  }
+
+  .timer-display {
+    font-size: 52px;
+  }
+}
