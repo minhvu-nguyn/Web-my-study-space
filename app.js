@@ -619,7 +619,11 @@ clearDoneBtn.addEventListener("click", async () => {
   }
 });
 
-const API_BASE = "http://127.0.0.1:8000";
+// Ưu tiên <meta name="api-base"> trong index.html, nếu không có thì dùng server Render.
+const API_BASE = (
+  document.querySelector('meta[name="api-base"]')?.content.trim() ||
+  "https://web-my-study-space.onrender.com"
+).replace(/\/+$/, "");
 const todoApiStatus = document.getElementById("todo-api-status");
 
 async function deleteTodoOnServer(todoId) {
