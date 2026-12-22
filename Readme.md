@@ -1,0 +1,2 @@
+This is just a simple web i use AI to build to learn how an website work on the inside, and I have deployed it using render.com , this is the link to my website: 
+https://minhvu-nguyn.github.io/Web-my-study-space/
