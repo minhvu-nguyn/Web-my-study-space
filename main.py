@@ -138,11 +138,22 @@ def delete_todo(todo_id: int):
     return {"deleted": True, "id": todo_id}
 
 
+# Cache thời tiết trong bộ nhớ để tránh bị Open-Meteo giới hạn (429)
+WEATHER_CACHE_TTL = 15 * 60  # giây
+_weather_cache: dict[tuple[float, float], tuple[float, dict]] = {}
+
+
 @app.get("/api/weather")
 async def get_weather(
     lat: float = Query(default=21.0285, description="Vĩ độ (mặc định Hà Nội)"),
     lon: float = Query(default=105.8542, description="Kinh độ (mặc định Hà Nội)"),
 ):
+    cache_key = (round(lat, 2), round(lon, 2))
+    now = time.time()
+    cached = _weather_cache.get(cache_key)
+    if cached and now - cached[0] < WEATHER_CACHE_TTL:
+        return cached[1]
+
     url = "https://api.open-meteo.com/v1/forecast"
     params = {
         "latitude": lat,
@@ -157,6 +168,9 @@ async def get_weather(
             response.raise_for_status()
             data = response.json()
     except httpx.HTTPError as exc:
+        # Open-Meteo lỗi/429: dùng tạm dữ liệu cũ nếu có
+        if cached:
+            return cached[1]
         raise HTTPException(
             status_code=502,
             detail=f"Lỗi gọi Open-Meteo API: {exc}",
@@ -166,7 +180,7 @@ async def get_weather(
     units = data.get("current_units") or {}
     weather_code = current.get("weather_code")
 
-    return {
+    result = {
         "lat": lat,
         "lon": lon,
         "temperature": current.get("temperature_2m"),
@@ -176,3 +190,5 @@ async def get_weather(
         "description": WEATHER_CODE_LABELS.get(weather_code, "Thời tiết ổn định"),
         "updated_at": current.get("time"),
     }
+    _weather_cache[cache_key] = (now, result)
+    return result
