@@ -877,27 +877,63 @@ importJsonInput.addEventListener("change", async (event) => {
 // --- 10. CHẶNG 3: THỜI TIẾT HÀ NỘI QUA BACKEND FASTAPI (/api/weather) ---
 const weatherLineEl = document.getElementById("weather-line");
 
+const WEATHER_LABELS = {
+  0: "Trời quang", 1: "Ít mây", 2: "Có mây rải rác", 3: "Nhiều mây",
+  45: "Có sương mù", 48: "Sương mù dày",
+  51: "Mưa phùn nhẹ", 53: "Mưa phùn vừa", 55: "Mưa phùn dày",
+  61: "Mưa nhẹ", 63: "Mưa vừa", 65: "Mưa to",
+  80: "Mưa rào nhẹ", 81: "Mưa rào vừa", 82: "Mưa rào to", 95: "Có dông",
+};
+
+// Ưu tiên backend (có cache). Nếu lỗi (vd. Render bị Open-Meteo giới hạn 429) thì gọi thẳng Open-Meteo từ trình duyệt.
+async function fetchWeatherFromBackend(lat, lon) {
+  const url = new URL(`${API_BASE}/api/weather`);
+  url.search = new URLSearchParams({ lat: String(lat), lon: String(lon) }).toString();
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`Backend HTTP ${response.status}`);
+  return response.json();
+}
+
+async function fetchWeatherDirect(lat, lon) {
+  const url = new URL("https://api.open-meteo.com/v1/forecast");
+  url.search = new URLSearchParams({
+    latitude: String(lat),
+    longitude: String(lon),
+    current: "temperature_2m,weather_code,wind_speed_10m",
+    timezone: "auto",
+  }).toString();
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`Open-Meteo HTTP ${response.status}`);
+  const data = await response.json();
+  const current = data.current || {};
+  const units = data.current_units || {};
+  return {
+    temperature: current.temperature_2m,
+    unit: units.temperature_2m || "°C",
+    wind_speed: current.wind_speed_10m,
+    description: WEATHER_LABELS[current.weather_code] || "Thời tiết ổn định",
+  };
+}
+
 async function loadWeather(lat = 21.0285, lon = 105.8542) {
   if (!weatherLineEl) return;
   weatherLineEl.textContent = "🌤️ Thời tiết Hà Nội: Đang tải...";
 
+  let data;
   try {
-    const weatherUrl = new URL(`${API_BASE}/api/weather`);
-    weatherUrl.search = new URLSearchParams({
-      lat: String(lat),
-      lon: String(lon),
-    }).toString();
-
-    const response = await fetch(weatherUrl);
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status}`);
+    data = await fetchWeatherFromBackend(lat, lon);
+  } catch (backendError) {
+    console.warn("Thời tiết qua backend lỗi, thử gọi trực tiếp:", backendError);
+    try {
+      data = await fetchWeatherDirect(lat, lon);
+    } catch (directError) {
+      console.error("Không tải được thời tiết:", directError);
+      weatherLineEl.textContent = "⚠️ Thời tiết Hà Nội: Chưa tải được, thử tải lại trang sau ít phút.";
+      return;
     }
-
-    const data = await response.json();
-    weatherLineEl.textContent = `🌤️ Hà Nội: ${data.temperature}${data.unit} · ${data.description} (Gió ${data.wind_speed} km/h)`;
-  } catch {
-    weatherLineEl.textContent = "⚠️ Thời tiết Hà Nội: Không tải được từ server (hãy bật FastAPI).";
   }
+
+  weatherLineEl.textContent = `🌤️ Hà Nội: ${data.temperature}${data.unit} · ${data.description} (Gió ${data.wind_speed} km/h)`;
 }
 
 loadWeather();
